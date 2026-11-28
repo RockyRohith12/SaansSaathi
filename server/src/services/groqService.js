@@ -4,6 +4,7 @@ import Groq from 'groq-sdk';
 import { getWeatherByCity } from './weatherService.js';
 import { findNearbyHospitals } from './nearbyPlacesService.js';
 import { getHistoricalAirQuality } from './historicalAirQualityService.js';
+import { getAirQualityForecast } from './airQualityService.js';
 
 const apiKey = process.env.GROQ_API_KEY;
 
@@ -57,6 +58,50 @@ HISTORICAL AQI RESPONSES:
   not necessarily direct ground-station measurements.
 - If an exact hourly reading is unavailable, say so.
 - Never present forecast values as historical observations.
+
+FORECAST AQI RESPONSES:
+- For questions about future air quality, always use
+  the get_air_quality_forecast tool.
+- Never guess or invent future AQI values.
+- Use only the forecast readings returned by the tool.
+- Identify the forecast timezone and time range.
+- Distinguish forecast estimates from actual measurements.
+- Explain changes in AQI and pollutant concentrations.
+- When recommending exercise times, compare the
+  available forecast hours and identify relatively
+  better periods based on actual AQI values.
+- Do not claim a period is completely safe.
+- If forecast retrieval fails, explain that the
+  forecast is temporarily unavailable.
+
+  - Follow the US AQI categories accurately:
+  0-50: Good
+  51-100: Moderate
+  101-150: Unhealthy for Sensitive Groups
+  151-200: Unhealthy
+  201-300: Very Unhealthy
+  301-500: Hazardous
+
+- Never classify AQI 70 as Unhealthy for Sensitive Groups.
+- Describe the lowest-AQI period as the relatively better
+  outdoor exercise window, not an absolutely safe period.
+- Base exercise recommendations on actual retrieved forecast
+  values, not generic assumptions about morning or evening.
+- Do not invent health thresholds or mask recommendations.
+- Clearly distinguish forecast estimates from measured values.
+- When presenting a 24-hour forecast, summarize the full
+  available period without implying omitted hours are missing
+  or unchanged.
+
+- Never automatically recommend wearing a mask or moving
+  indoors solely because AQI is between 51 and 100.
+- For Moderate AQI, explain that air quality is generally
+  acceptable for most people.
+- Mention that unusually sensitive individuals may need
+  additional caution based on their symptoms.
+- When suggesting an exercise window, exclude forecast
+  hours that have already passed.
+- Never describe a moderate AQI value as unhealthy.
 
 WEATHER RESPONSES:
 - For weather questions about the dashboard location,
@@ -129,6 +174,27 @@ const WEATHER_TOOL = [
           },
         },
         required: ['city'],
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+// ==========================================
+// AIR QUALITY FORECAST FUNCTION TOOL
+// ==========================================
+
+const FORECAST_TOOL = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_air_quality_forecast',
+      description:
+        "Retrieve the next 24 hours of air quality forecast for the user's current dashboard location. Use this for future AQI, pollution trends, and outdoor exercise timing questions.",
+      parameters: {
+        type: 'object',
+        properties: {},
+        required: [],
         additionalProperties: false,
       },
     },
@@ -261,6 +327,41 @@ const executeWeatherTool = async (toolCall) => {
   }
 
   return getWeatherByCity(args.city.trim());
+};
+
+// ==========================================
+// AIR QUALITY FORECAST TOOL EXECUTION
+// ==========================================
+
+const executeForecastTool = async (environmentalContext) => {
+  const latitude = environmentalContext?.latitude;
+  const longitude = environmentalContext?.longitude;
+
+  if (
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new Error(
+      'Valid dashboard location coordinates are unavailable.'
+    );
+  }
+
+  const forecast = await getAirQualityForecast(
+    latitude,
+    longitude
+  );
+
+  return {
+    success: true,
+    location: environmentalContext.location,
+    ...forecast,
+    disclaimer:
+      'Forecast values are model-based estimates, not direct measurements.',
+  };
 };
 
 // ==========================================
@@ -629,7 +730,7 @@ STRICT INSTRUCTIONS:
     const completion = await groq.chat.completions.create({
       model: MODEL_NAME,
       messages: conversationMessages,
-      tools: WEATHER_TOOL,
+      tools: [...WEATHER_TOOL, ...FORECAST_TOOL],
       tool_choice: 'auto',
       parallel_tool_calls: false,
       temperature: 0.5,
@@ -664,19 +765,23 @@ STRICT INSTRUCTIONS:
       let result;
 
       try {
-        if (toolCall.function.name === 'get_city_weather') {
-          result = await executeWeatherTool(toolCall);
-        } else {
-          throw new Error(
-            `Unsupported tool: ${toolCall.function.name}`
-          );
-        }
+       if (toolCall.function.name === 'get_city_weather') {
+  result = await executeWeatherTool(toolCall);
+} else if (
+  toolCall.function.name === 'get_air_quality_forecast'
+) {
+  result = await executeForecastTool(environmentalContext);
+} else {
+  throw new Error(
+    `Unsupported tool: ${toolCall.function.name}`
+  );
+}
       } catch (error) {
-        console.error('[Weather Tool]', error.message);
+        console.error('[Groq Tool Execution]', error.message);
 
         result = {
           success: false,
-          message: 'Weather information could not be retrieved.',
+          message: 'The requested information could not be retrieved.',
         };
       }
 
@@ -689,5 +794,5 @@ STRICT INSTRUCTIONS:
     }
   }
 
-  throw new Error('Maximum weather tool calls reached.');
+  throw new Error('Maximum AI tool execution rounds reached.');
 };
