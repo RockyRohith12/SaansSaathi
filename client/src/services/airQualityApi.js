@@ -1,5 +1,5 @@
 
-const API_BASE_URL = '/api/air-quality';
+import API_BASE_URL from './apiConfig.js';
 
 export const fetchAirQuality = async (latitude, longitude) => {
   const params = new URLSearchParams({
@@ -7,7 +7,9 @@ export const fetchAirQuality = async (latitude, longitude) => {
     longitude: String(longitude),
   });
 
-  const response = await fetch(`${API_BASE_URL}?${params}`);
+  const response = await fetch(
+    `${API_BASE_URL}/api/air-quality?${params}`
+  );
 
   const result = await response.json();
 

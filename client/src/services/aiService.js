@@ -1,12 +1,11 @@
-
-const API_BASE_URL = '/api/ai';
+import API_BASE_URL from './apiConfig.js';
 
 export const sendChatMessage = async (
   message,
   conversationId = null,
   environmentalContext = null
 ) => {
-  const response = await fetch(`${API_BASE_URL}/chat`, {
+  const response = await fetch(`${API_BASE_URL}/api/ai/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

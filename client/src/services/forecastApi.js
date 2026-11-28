@@ -1,5 +1,4 @@
-
-const API_BASE_URL = '/api/forecast';
+import API_BASE_URL from './apiConfig.js';
 
 export const fetchAirQualityForecast = async (
   latitude,
@@ -18,7 +17,7 @@ export const fetchAirQualityForecast = async (
   });
 
   const response = await fetch(
-    `${API_BASE_URL}?${params}`
+    `${API_BASE_URL}/api/forecast?${params}`
   );
 
   const result = await response.json();
