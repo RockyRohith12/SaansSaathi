@@ -2,9 +2,11 @@
 ### Breathe Smarter. Live Safer.
 
 <p align="center">
-  **An AI-powered Environmental Intelligence Platform**
-  <br/>
-  Transforming real-world air-quality data into intelligent, location-aware environmental insights.
+
+**An AI-powered Environmental Intelligence Platform**
+
+Transforming real-world air-quality data into intelligent, location-aware environmental insights.
+
 </p>
 
 <p align="center">
@@ -13,7 +15,8 @@
   <img src="https://img.shields.io/badge/Express.js-5-000000?logo=express" />
   <img src="https://img.shields.io/badge/GenAI-Groq-orange" />
   <img src="https://img.shields.io/badge/Data-Open--Meteo-00A6D6" />
-  <img src="https://img.shields.io/badge/Status-In%20Development-yellow" />
+  <img src="https://img.shields.io/badge/Tests-164%20Passing-success" />
+  <img src="https://img.shields.io/badge/Deployment-Live-brightgreen" />
 </p>
 
 ---
@@ -34,6 +37,7 @@ The platform translates environmental measurements into understandable informati
 - Weather-aware environmental intelligence.
 - Personalized lifestyle and health-awareness recommendations.
 - Nearby hospital and clinic discovery.
+- Automated frontend and backend testing.
 
 ---
 
@@ -80,6 +84,7 @@ Groq provides the primary conversational intelligence, while backend services re
 | Recharts | Environmental data visualization |
 | Lucide React | Interface icons |
 | Fetch API | Backend communication |
+| Vitest | Frontend automated testing |
 
 ### Backend
 
@@ -93,8 +98,8 @@ Groq provides the primary conversational intelligence, while backend services re
 | Zod | Data validation |
 | Helmet | HTTP security headers |
 | CORS | Cross-origin request configuration |
-| Express Rate Limit | Request rate limiting |
 | dotenv | Environment configuration |
+| Node.js Test Runner | Backend automated testing |
 
 ### External Data & Intelligence
 
@@ -169,6 +174,12 @@ SaansSaathi/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── services/
+│   │   │   ├── aiService.test.js
+│   │   │   ├── airQualityApi.test.js
+│   │   │   ├── forecastApi.test.js
+│   │   │   ├── geocodingService.test.js
+│   │   │   ├── locationService.test.js
+│   │   │   └── recommendationService.test.js
 │   │   ├── App.jsx
 │   │   └── ...
 │   ├── package.json
@@ -182,7 +193,18 @@ SaansSaathi/
 │   │   ├── routes/
 │   │   ├── services/
 │   │   ├── utils/
+│   │   ├── app.js
 │   │   └── server.js
+│   │
+│   ├── tests/
+│   │   ├── aiController.test.js
+│   │   ├── airQualityController.test.js
+│   │   ├── app.test.js
+│   │   ├── forecastController.test.js
+│   │   ├── historicalAirQualityController.test.js
+│   │   ├── nearbyPlacesController.test.js
+│   │   └── weatherController.test.js
+│   │
 │   ├── .env.example
 │   └── package.json
 │
@@ -191,6 +213,8 @@ SaansSaathi/
 ```
 
 The application follows a modular frontend/backend architecture, separating UI components, API routes, controllers and external service integrations.
+
+The Express application configuration is separated from the server startup logic, making the backend easier to test and maintain.
 
 ---
 
@@ -288,7 +312,76 @@ The backend exposes the following REST API modules:
 
 ---
 
-## 08. Environmental Data & Reliability
+## 08. Testing & Quality Assurance
+
+SaansSaathi includes automated frontend and backend tests to improve reliability, catch regressions and validate application behavior.
+
+### Test coverage
+
+| Layer | Test Files | Passing Tests |
+|---|---:|---:|
+| Frontend | 6 | 64 |
+| Backend | 7 | 100 |
+| **Total** | **13** | **164** |
+
+### Frontend testing
+
+Frontend tests use **Vitest** and cover:
+
+- AI service behavior.
+- Air-quality API interactions.
+- Forecast API interactions.
+- Geocoding functionality.
+- Location handling.
+- Environmental recommendation logic.
+
+Run frontend tests:
+
+```bash
+cd client
+npm run test:run
+```
+
+### Backend testing
+
+Backend tests use the **Node.js built-in test runner** and cover:
+
+- Express application configuration.
+- AI controller behavior.
+- Air-quality controller.
+- Forecast controller.
+- Historical air-quality controller.
+- Nearby healthcare controller.
+- Weather controller.
+- Request validation and error handling.
+
+Run backend tests:
+
+```bash
+cd server
+npm test
+```
+
+### Production build
+
+Create a production frontend build:
+
+```bash
+cd client
+npm run build
+```
+
+**Latest verified test results:**
+
+- Frontend: 64 passed, 0 failed.
+- Backend: 100 passed, 0 failed.
+- Combined: 164 passed, 0 failed.
+
+External API and AI dependencies are mocked in the automated tests where applicable, avoiding unnecessary external API calls during test execution.
+
+---
+
+## 09. Environmental Data & Reliability
 
 SaansSaathi integrates external environmental data rather than relying exclusively on static or hardcoded values.
 
@@ -305,7 +398,7 @@ Health-related recommendations are general awareness information and are not med
 
 ---
 
-## 09. Security & Engineering Practices
+## 10. Security & Engineering Practices
 
 - Environment-based API key management.
 - `.env` files excluded from version control.
@@ -313,12 +406,33 @@ Health-related recommendations are general awareness information and are not med
 - Input validation for location-dependent requests.
 - HTTP security headers through Helmet.
 - Configurable CORS.
-- Request rate-limiting middleware.
-- Error handling for external API failures.
+- Request body size limits.
+- Centralized backend error handling.
+- Dedicated Express application and server startup modules.
+- Automated frontend and backend testing.
+- External API failure handling.
 
 ---
 
-## 10. Roadmap
+## 11. Deployment
+
+SaansSaathi is deployed as a full-stack application.
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Source Code | GitHub |
+
+### Live application
+
+- **Frontend:** https://saans-saathi-lemon.vercel.app/
+- **Backend health:** https://saanssaathi-api.onrender.com/api/health
+- **GitHub repository:** https://github.com/RockyRohith12/SaansSaathi
+
+---
+
+## 12. Roadmap
 
 | Enhancement | Status |
 |---|---|
@@ -328,7 +442,9 @@ Health-related recommendations are general awareness information and are not med
 | Historical AQI retrieval | Implemented |
 | Groq-powered AI assistant | Implemented |
 | Nearby hospital discovery | Implemented |
-| Production deployment | Planned |
+| Frontend automated testing | Implemented |
+| Backend automated testing | Implemented |
+| Production deployment | Implemented |
 | Community pollution reporting | Planned |
 | Indoor air-quality intelligence | Planned |
 | Long-term environmental analytics | Planned |
@@ -336,7 +452,7 @@ Health-related recommendations are general awareness information and are not med
 
 ---
 
-## 11. Vision
+## 13. Vision
 
 SaansSaathi aims to bridge the gap between environmental data and everyday decision-making.
 
@@ -346,7 +462,7 @@ By combining real-world environmental information with Generative AI, the platfo
 
 ---
 
-## 12. Author
+## 14. Author
 
 **Rohith**
 
@@ -357,7 +473,9 @@ Project Repository: [SaansSaathi](https://github.com/RockyRohith12/SaansSaathi)
 ---
 
 <p align="center">
-  <b>SaansSaathi</b>
-  <br/>
-  Breathe Smarter. Live Safer. 🌿
+
+**SaansSaathi**
+
+Breathe Smarter. Live Safer. 🌿
+
 </p>
